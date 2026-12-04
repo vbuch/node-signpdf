@@ -15,7 +15,7 @@
   ],
   "license": "MIT",
   "engines": {
-    "node": ">=22"
+    "node": "^22.13.0 || >=24.0.0"
   },
   "scripts": {
     "prepare": "husky install",
@@ -26,16 +26,15 @@
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "@signpdf/eslint-config": "^4.1.0",
-    "coveralls": "^3.0.2",
     "eslint": "^9.39.5",
     "globals": "^17.14.0",
     "husky": "^7.0.4",
-    "lerna": "^7.3.0",
+    "lerna": "^9.0.7",
     "typescript": "^5.2.2"
   },
   "dependencies": {},
   "resolutions": {
-    "**/@typescript-eslint/typescript-estree/minimatch": "^11.0.5",
-    "**/pdfkit/crypto-js": "4.2.0"
+    "**/pdfkit/crypto-js": "4.2.0",
+    "**/lerna/js-yaml": "4.3.2"
   }
 }
