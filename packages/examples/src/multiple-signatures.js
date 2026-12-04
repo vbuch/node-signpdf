@@ -1,54 +1,97 @@
-const fs = require('fs');
-const path = require('path');
-const { plainAddPlaceholder } = require('@signpdf/placeholder-plain');
-const signpdf = require('@signpdf/signpdf').default;
-const { P12Signer } = require('@signpdf/signer-p12');
-const { writeExamplePdf } = require('./branding');
-const { createDocument, finishDocument } = require('./pdfkit-document');
+var fs = require('fs');
+var path = require('path');
+var plainAddPlaceholder = require('@signpdf/placeholder-plain').plainAddPlaceholder;
+var signpdf = require('@signpdf/signpdf').default;
+var P12Signer = require('@signpdf/signer-p12').P12Signer;
+var writeExamplePdf = require('./branding').writeExamplePdf;
+var pdfkitDocument = require('./pdfkit-document');
 
-const buyer = {
-    name: 'John Doe',
-    contactInfo: 'john@example.com',
-    reason: 'Agrees to buy the trailer.',
-    certificate: 'certificate.p12',
-};
-const seller = {
-    name: 'Jane Smith',
-    contactInfo: 'jane@example.com',
-    reason: 'Agrees to sell the trailer.',
-    certificate: 'bundle.p12',
-};
+function buyerSign(pdfBuffer, filename) {
+    // Add a placeholder for John Doe - the customer
+    var pdfWithPlaceholder = plainAddPlaceholder({
+        pdfBuffer: pdfBuffer,
+        reason: 'Agrees to buy the truck trailer.',
+        contactInfo: 'john@example.com',
+        name: 'John Doe',
+        location: 'Free Text Str., Free World',
+    });
 
-async function signCopy(pdfBuffer, { certificate, name, contactInfo, reason }, filename) {
-    const pdfWithPlaceholder = plainAddPlaceholder({
+    // John signs the PDF
+    // certificate.p12 is the certificate that is going to be used to sign
+    var certificateBuffer = fs.readFileSync(path.join(__dirname, '/../../../resources/certificate.p12'));
+    var signer = new P12Signer(certificateBuffer);
+    return signpdf
+        .sign(pdfWithPlaceholder, signer)
+        .then(function (signedPdf) {
+            // signedPdf is a Buffer of an electronically signed PDF. Store it.
+            writeExamplePdf(filename, signedPdf);
+
+            return signedPdf;
+        })
+}
+
+function sellerSign(pdfBuffer, filename) {
+    // Add a placeholder for John Doe - the customer
+    var pdfWithPlaceholder = plainAddPlaceholder({
+        pdfBuffer: pdfBuffer,
+        reason: 'Agrees to sell a truck trailer to John Doe.',
+        contactInfo: 'dealer@example.com',
+        name: 'Thug Dealer',
+        location: 'Automotive Str., Free World',
+    });
+
+    // The seller signs the PDF
+    // bundle.p12 is the certificate bundle that is going to be used to sign
+    var certificateBuffer = fs.readFileSync(path.join(__dirname, '/../../../resources/bundle.p12'));
+    var signer = new P12Signer(certificateBuffer);
+    return signpdf
+        .sign(pdfWithPlaceholder, signer)
+        .then(function (signedPdf) {
+            // signedPdf is a Buffer of an electronically signed PDF. Store it.
+            writeExamplePdf(filename, signedPdf);
+
+            return signedPdf;
+        })
+}
+
+/**
+ * John Doe is buying a truck trailer from Thug Dealer.
+ * The PDF is signed by both parties in two copies.
+ * The first copy is signed by John Doe and then by Thug Dealer.
+ * The second copy is signed by Thug Dealer and then by John Doe.
+ * 4 PDFs are created in the output folder.
+ */
+function work(pdfBuffer) {
+    // A copy of the PDF is signed by the buyer and then by the seller.
+    buyerSign(
         pdfBuffer,
-        name,
-        contactInfo,
-        reason,
-        location: 'Free World',
-    });
-    const certificateBuffer = fs.readFileSync(path.join(__dirname, '../../../resources', certificate));
-    const signedPdf = await signpdf.sign(pdfWithPlaceholder, new P12Signer(certificateBuffer));
-    writeExamplePdf(filename, signedPdf);
-    return signedPdf;
+        'multiple-signatures-buyer-seller-1.pdf'
+    )
+        .then(function (signedByCustomer) {
+            return sellerSign(
+                signedByCustomer,
+                'multiple-signatures-buyer-seller-2.pdf'
+            );
+        });
+
+    // A copy of the PDF is signed by the seller and then by the buyer.
+    sellerSign(
+        pdfBuffer,
+        'multiple-signatures-seller-buyer-1.pdf'
+    )
+        .then(function (signedBySeller) {
+            return buyerSign(
+                signedBySeller,
+                'multiple-signatures-seller-buyer-2.pdf'
+            );
+        });
 }
 
-async function work() {
-    const pdf = createDocument({
-        title: 'Trailer purchase agreement',
-        description: [
-            'John Doe agrees to buy a trailer from Jane Smith.',
-            'Both parties sign a copy of the agreement.',
-        ],
-    });
-    const pdfBuffer = await finishDocument(pdf);
-
-    // Each second signature is applied to the bytes from the first signing step.
-    const buyerFirst = await signCopy(pdfBuffer, buyer, 'multiple-signatures-buyer-seller-1.pdf');
-    await signCopy(buyerFirst, seller, 'multiple-signatures-buyer-seller-2.pdf');
-
-    const sellerFirst = await signCopy(pdfBuffer, seller, 'multiple-signatures-seller-buyer-1.pdf');
-    await signCopy(sellerFirst, buyer, 'multiple-signatures-seller-buyer-2.pdf');
-}
-
-work();
+var pdf = pdfkitDocument.createDocument({
+    title: 'Trailer purchase agreement',
+    description: [
+        'John Doe agrees to buy a truck trailer from Thug Dealer.',
+        'Both parties sign a copy of the agreement.',
+    ],
+});
+pdfkitDocument.finishDocument(pdf).then(work);

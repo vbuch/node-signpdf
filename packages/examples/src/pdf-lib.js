@@ -1,6 +1,6 @@
-const fs = require('fs');
-const path = require('path');
-const {
+var fs = require('fs');
+var path = require('path');
+var {
     PDFDocument,
     PageSizes,
     StandardFonts,
@@ -10,11 +10,11 @@ const {
     drawText,
     rgb,
 } = require('pdf-lib');
-const {version} = require('pdf-lib/package.json');
-const {pdflibAddPlaceholder} = require('@signpdf/placeholder-pdf-lib');
-const signpdf = require('@signpdf/signpdf').default;
-const {P12Signer} = require('@signpdf/signer-p12');
-const {
+var pdfLibVersion = require('pdf-lib/package.json').version;
+var pdflibAddPlaceholder = require('@signpdf/placeholder-pdf-lib').pdflibAddPlaceholder;
+var signpdf = require('@signpdf/signpdf').default;
+var P12Signer = require('@signpdf/signer-p12').P12Signer;
+var {
     logoPath,
     markPath,
     colors,
@@ -36,8 +36,8 @@ function pdfColor(hex) {
 }
 
 function drawDocument(page, logo, regular, bold) {
-    const {width, height} = page.getSize();
-    const logoSize = logo.scale(112 / logo.width);
+    var {width, height} = page.getSize();
+    var logoSize = logo.scale(112 / logo.width);
     page.drawImage(logo, {x: margin, y: height - 54 - logoSize.height, ...logoSize});
     page.drawText('Document approval', {
         x: margin,
@@ -62,7 +62,7 @@ function drawDocument(page, logo, regular, bold) {
         color: pdfColor(colors.rule),
     });
     page.drawSvgPath(hexagonPath, {x: margin, y: 66, color: pdfColor(colors.teal)});
-    page.drawText(footerText('pdf-lib', version), {
+    page.drawText(footerText('pdf-lib', pdfLibVersion), {
         x: margin,
         y: 42,
         size: 8,
@@ -73,11 +73,11 @@ function drawDocument(page, logo, regular, bold) {
 
 function setSignatureAppearance(pdfDoc, mark, regular, bold, {signedBy, date}) {
     // The placeholder helper adds a field named Signature1.
-    const [widget] = pdfDoc.getForm().getSignature('Signature1').acroField.getWidgets();
-    const {width, height, markX, markWidth, textX, heading, detail} = approvalSignature;
-    const rotation = {rotate: degrees(0), xSkew: degrees(0), ySkew: degrees(0)};
-    const markSize = mark.scale(markWidth / mark.width);
-    const appearance = pdfDoc.context.formXObject([
+    var [widget] = pdfDoc.getForm().getSignature('Signature1').acroField.getWidgets();
+    var {width, height, markX, markWidth, textX, heading, detail} = approvalSignature;
+    var rotation = {rotate: degrees(0), xSkew: degrees(0), ySkew: degrees(0)};
+    var markSize = mark.scale(markWidth / mark.width);
+    var appearance = pdfDoc.context.formXObject([
         ...drawRectangle({
             x: 0.5,
             y: 0.5,
@@ -116,46 +116,58 @@ function setSignatureAppearance(pdfDoc, mark, regular, bold, {signedBy, date}) {
     widget.setNormalAppearance(pdfDoc.context.register(appearance));
 }
 
-async function work() {
-    const pdfDoc = await PDFDocument.create();
-    pdfDoc.setTitle('Document approval');
-    pdfDoc.setAuthor('@signpdf examples');
-    const page = pdfDoc.addPage(PageSizes.A4);
-    const logo = await pdfDoc.embedPng(fs.readFileSync(logoPath));
-    const mark = await pdfDoc.embedPng(fs.readFileSync(markPath));
-    const regular = await pdfDoc.embedFont(StandardFonts.Helvetica);
-    const bold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-    drawDocument(page, logo, regular, bold);
+function work() {
+    // certificate.p12 is the certificate that is going to be used to sign
+    var certificatePath = path.join(__dirname, '/../../../resources/certificate.p12');
+    var certificateBuffer = fs.readFileSync(certificatePath);
+    var signer = new P12Signer(certificateBuffer);
+    var signingTime = new Date();
 
-    const {top, width, height} = approvalSignature;
-    const signatureTop = page.getHeight() - top;
-    const signingTime = new Date();
-    // Match the common name in the sample certificate.
-    const signerName = 'signpdf';
-    pdflibAddPlaceholder({
-        pdfPage: page,
-        reason: 'Approves the sample document.',
-        contactInfo: 'signpdf@example.com',
-        name: signerName,
-        location: 'Example office',
-        signingTime,
-        widgetRect: [
-            margin,
-            signatureTop - height,
-            margin + width,
-            signatureTop,
-        ],
+    PDFDocument.create().then(function (pdfDoc) {
+        pdfDoc.setTitle('Document approval');
+        pdfDoc.setAuthor('@signpdf examples');
+        var page = pdfDoc.addPage(PageSizes.A4);
+        return Promise.all([
+            pdfDoc.embedPng(fs.readFileSync(logoPath)),
+            pdfDoc.embedPng(fs.readFileSync(markPath)),
+            pdfDoc.embedFont(StandardFonts.Helvetica),
+            pdfDoc.embedFont(StandardFonts.HelveticaBold),
+        ]).then(function ([logo, mark, regular, bold]) {
+            drawDocument(page, logo, regular, bold);
+            var {top, width, height} = approvalSignature;
+            var signatureTop = page.getHeight() - top;
+            // Match the common name in the sample certificate.
+            var signerName = 'signpdf';
+
+            // Add a placeholder for a signature.
+            pdflibAddPlaceholder({
+                pdfPage: page,
+                reason: 'Approves the sample document.',
+                contactInfo: 'signpdf@example.com',
+                name: signerName,
+                location: 'Example office',
+                signingTime,
+                widgetRect: [
+                    margin,
+                    signatureTop - height,
+                    margin + width,
+                    signatureTop,
+                ],
+            });
+            setSignatureAppearance(pdfDoc, mark, regular, bold, signatureText(signerName, signingTime));
+
+            // Get the modified PDFDocument bytes
+            return pdfDoc.save();
+        });
+    }).then(function (pdfWithPlaceholderBytes) {
+        // And finally sign the document.
+        return signpdf.sign(pdfWithPlaceholderBytes, signer, signingTime);
+    }).then(function (signedPdf) {
+        writeExamplePdf('pdf-lib.pdf', signedPdf);
+    }).catch(function (error) {
+        console.error(error);
+        process.exitCode = 1;
     });
-    setSignatureAppearance(pdfDoc, mark, regular, bold, signatureText(signerName, signingTime));
-
-    const certificatePath = path.join(__dirname, '../../../resources/certificate.p12');
-    const signer = new P12Signer(fs.readFileSync(certificatePath));
-    const pdfWithPlaceholder = await pdfDoc.save();
-    const signedPdf = await signpdf.sign(pdfWithPlaceholder, signer, signingTime);
-    writeExamplePdf('pdf-lib.pdf', signedPdf);
 }
 
-work().catch((error) => {
-    console.error(error);
-    process.exitCode = 1;
-});
+work();

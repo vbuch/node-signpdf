@@ -1,30 +1,37 @@
-const fs = require('fs');
-const path = require('path');
-const { plainAddPlaceholder } = require('@signpdf/placeholder-plain');
-const signpdf = require('@signpdf/signpdf').default;
-const { P12Signer } = require('@signpdf/signer-p12');
-const { writeExamplePdf } = require('./branding');
-const { createDocument, finishDocument } = require('./pdfkit-document');
+var fs = require('fs');
+var path = require('path');
+var plainAddPlaceholder = require('@signpdf/placeholder-plain').plainAddPlaceholder;
+var signpdf = require('@signpdf/signpdf').default;
+var P12Signer = require('@signpdf/signer-p12').P12Signer;
+var writeExamplePdf = require('./branding').writeExamplePdf;
+var pdfkitDocument = require('./pdfkit-document');
 
-async function work() {
-    // Generate a PDF to stand in for the existing file you want to sign.
-    const pdf = createDocument({
-        description: ['This example signs an existing PDF buffer from JavaScript.'],
-    });
-    const pdfBuffer = await finishDocument(pdf);
+function work(pdfBuffer) {
+    // certificate.p12 is the certificate that is going to be used to sign
+    var certificatePath = path.join(__dirname, '/../../../resources/certificate.p12');
+    var certificateBuffer = fs.readFileSync(certificatePath);
+    var signer = new P12Signer(certificateBuffer);
 
-    const certificate = fs.readFileSync(path.join(__dirname, '../../../resources/certificate.p12'));
-    const signer = new P12Signer(certificate);
-    const pdfWithPlaceholder = plainAddPlaceholder({
-        pdfBuffer,
-        reason: 'Approved this example document.',
+    // The PDF needs to have a placeholder for a signature to be signed.
+    var pdfWithPlaceholder = plainAddPlaceholder({
+        pdfBuffer: pdfBuffer,
+        reason: 'The user is decalaring consent through JavaScript.',
         contactInfo: 'signpdf@example.com',
         name: 'John Doe',
-        location: 'Free World',
+        location: 'Free Text Str., Free World',
     });
 
-    const signedPdf = await signpdf.sign(pdfWithPlaceholder, signer);
-    writeExamplePdf('javascript.pdf', signedPdf);
+    // pdfWithPlaceholder is now a modified buffer that is ready to be signed.
+    signpdf
+        .sign(pdfWithPlaceholder, signer)
+        .then(function (signedPdf) {
+            // signedPdf is a Buffer of an electronically signed PDF. Store it.
+            writeExamplePdf('javascript.pdf', signedPdf);
+        });
 }
 
-work();
+// Generate a branded PDF buffer to sign.
+var pdf = pdfkitDocument.createDocument({
+    description: ['This example signs an existing PDF buffer from JavaScript.'],
+});
+pdfkitDocument.finishDocument(pdf).then(work);
