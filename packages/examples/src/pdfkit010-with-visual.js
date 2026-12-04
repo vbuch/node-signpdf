@@ -1,10 +1,19 @@
 var fs = require('fs');
 var path = require('path');
+var streamToBuffer = require('stream/consumers').buffer;
+var PDFDocument = require('pdfkit');
+var pdfkitVersion = require('pdfkit/package.json').version;
 var signpdf = require('@signpdf/signpdf').default;
 var P12Signer = require('@signpdf/signer-p12').P12Signer;
 var pdfkitAddPlaceholder = require('@signpdf/placeholder-pdfkit010').pdfkitAddPlaceholder;
-var branding = require('./branding');
-var pdfkitDocument = require('./pdfkit-document');
+
+var colors = {
+    ink: '#173136',
+    muted: '#4F656A',
+    teal: '#008B93',
+    rule: '#ADCACC',
+    tint: '#EFF8F8',
+};
 
 /**
  * Transform coordinates from top/left to bottom/left coordinate system
@@ -30,10 +39,9 @@ function appearanceFont(pdf, family) {
     return font;
 }
 
-function addVisual(pdf, widget, text) {
-    var card = branding.approvalSignature;
-    var colors = branding.colors;
-    var mark = pdf.openImage(branding.markPath);
+function addVisual(pdf, widget, card, text) {
+    var markPath = path.join(__dirname, '../assets/mark.png');
+    var mark = pdf.openImage(markPath);
     mark.embed(pdf);
 
     // A widget's normal appearance is a Form XObject with its own coordinate system and resources.
@@ -67,11 +75,60 @@ function addVisual(pdf, widget, text) {
 
 function work() {
     // Start a PDFKit document
-    var pdf = pdfkitDocument.createDocument();
+    var title = 'Document approval';
+    var margin = 54;
+    var pdf = new PDFDocument({
+        size: 'A4',
+        margin: margin,
+        pdfVersion: '1.4',
+        info: {Title: title, Author: '@signpdf examples'},
+    });
+
+    // Add the logo, title, and instructions to the page.
+    var contentWidth = pdf.page.width - 2 * margin;
+    var description = [
+        'This example records approval with a digital signature.',
+        'Select the signature field to view its details in a compatible PDF reader.',
+    ];
+    var logoPath = path.join(__dirname, '../assets/logo.png');
+    pdf.image(logoPath, margin, 54, {width: 112});
+    pdf.font('Helvetica-Bold')
+        .fontSize(30)
+        .fillColor(colors.ink)
+        .text(title, margin, 133, {width: contentWidth});
+    pdf.font('Helvetica')
+        .fontSize(12)
+        .fillColor(colors.muted)
+        .text(description.join('\n'), margin, 184, {width: contentWidth, lineGap: 8});
+
+    // Draw a footer rule with a hexagon at the left.
+    var ruleY = pdf.page.height - 62;
+    pdf.save()
+        .lineWidth(0.7)
+        .strokeColor(colors.rule)
+        .moveTo(margin + 9.2, ruleY)
+        .lineTo(pdf.page.width - margin, ruleY)
+        .stroke()
+        .translate(margin, ruleY - 4)
+        .path('M 0 4 L 2.3 0 L 6.9 0 L 9.2 4 L 6.9 8 L 2.3 8 Z')
+        .fill(colors.teal)
+        .restore();
+    var footer = `This document was generated with PDFKit ${pdfkitVersion}. Signed with @signpdf.`;
+    pdf.fontSize(9)
+        .fillColor(colors.muted)
+        .text(footer, margin, pdf.page.height - 48, {lineBreak: false});
 
     // PDFKit draws from the top left. Widget rectangles are measured from the bottom left.
-    var card = branding.approvalSignature;
-    var margin = branding.margin;
+    var card = {
+        top: 266,
+        width: 216,
+        height: 58,
+        markX: 14,
+        markWidth: 30,
+        textX: 56,
+        heading: {y: 33, size: 11.5},
+        detail: {y: 17, size: 10},
+    };
     var visualRect = [margin, card.top, margin + card.width, card.top + card.height];
     var widgetRect = topLeftToBottomLeft(visualRect, pdf.page);
 
@@ -90,14 +147,19 @@ function work() {
     });
 
     // Attach the logo and label to the widget before finalizing its reference.
-    addVisual(pdf, refs.widget, branding.signatureText(name, signingTime));
+    var utcTime = signingTime.toISOString().slice(0, 19).replace('T', ' ');
+    addVisual(pdf, refs.widget, card, {
+        signedBy: `Digitally signed by ${name}`,
+        date: `Date: ${utcTime} UTC`,
+    });
 
     // `refs` here contains PDFReference objects to signature, form and widget.
     // PDFKit doesn't know much about them, so it won't .end() them. We need to do that for it.
     Object.keys(refs).forEach(function (key) {
         refs[key].end();
     });
-    var pdfReady = pdfkitDocument.finishDocument(pdf);
+    var pdfReady = streamToBuffer(pdf);
+    pdf.end();
 
     // certificate.p12 is the certificate that is going to be used to sign
     var certificatePath = path.join(__dirname, '/../../../resources/certificate.p12');
@@ -110,7 +172,9 @@ function work() {
             return signpdf.sign(pdfWithPlaceholder, signer, signingTime);
         })
         .then(function (signedPdf) {
-            branding.writeExamplePdf('pdfkit010-with-visual.pdf', signedPdf);
+            var output = path.join(__dirname, '../output');
+            fs.mkdirSync(output, {recursive: true});
+            fs.writeFileSync(path.join(output, 'pdfkit010-with-visual.pdf'), signedPdf);
         });
 }
 

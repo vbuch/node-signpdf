@@ -3,10 +3,12 @@ var path = require('path');
 var plainAddPlaceholder = require('@signpdf/placeholder-plain').plainAddPlaceholder;
 var signpdf = require('@signpdf/signpdf').default;
 var P12Signer = require('@signpdf/signer-p12').P12Signer;
-var writeExamplePdf = require('./branding').writeExamplePdf;
-var pdfkitDocument = require('./pdfkit-document');
 
-function work(pdfBuffer) {
+function work() {
+    // Load the unsigned purchase agreement.
+    var sourcePath = path.join(__dirname, '/../../../resources/purchase-agreement.pdf');
+    var pdfBuffer = fs.readFileSync(sourcePath);
+
     // certificate.p12 is the certificate that is going to be used to sign
     var certificatePath = path.join(__dirname, '/../../../resources/certificate.p12');
     var certificateBuffer = fs.readFileSync(certificatePath);
@@ -15,7 +17,7 @@ function work(pdfBuffer) {
     // The PDF needs to have a placeholder for a signature to be signed.
     var pdfWithPlaceholder = plainAddPlaceholder({
         pdfBuffer: pdfBuffer,
-        reason: 'The user is decalaring consent through JavaScript.',
+        reason: 'The user is declaring consent through JavaScript.',
         contactInfo: 'signpdf@example.com',
         name: 'John Doe',
         location: 'Free Text Str., Free World',
@@ -26,12 +28,10 @@ function work(pdfBuffer) {
         .sign(pdfWithPlaceholder, signer)
         .then(function (signedPdf) {
             // signedPdf is a Buffer of an electronically signed PDF. Store it.
-            writeExamplePdf('javascript.pdf', signedPdf);
+            var targetPath = path.join(__dirname, '/../output/javascript.pdf');
+            fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+            fs.writeFileSync(targetPath, signedPdf);
         });
 }
 
-// Generate a branded PDF buffer to sign.
-var pdf = pdfkitDocument.createDocument({
-    description: ['This example signs an existing PDF buffer from JavaScript.'],
-});
-pdfkitDocument.finishDocument(pdf).then(work);
+work();

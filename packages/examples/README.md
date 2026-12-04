@@ -30,7 +30,7 @@ node src/pdf-lib.js
 node src/pdfkit010-with-visual.js
 ```
 
-The JavaScript and TypeScript examples add a placeholder to finished PDF bytes. The multiple-signature example signs two copies of an agreement, with the buyer and seller signing in a different order on each copy.
+Each script shows the complete signing flow and reads its sample inputs from disk. The JavaScript and TypeScript examples add a placeholder to an unsigned PDF and sign it. The multiple-signature example signs two copies of that PDF, with the buyer and seller signing in a different order on each copy. [JavaScript source](src/javascript.js) | [TypeScript source](src/typescript.ts) | [Multiple signatures source](src/multiple-signatures.js) | [Unsigned purchase agreement](../../resources/purchase-agreement.pdf)
 
 ```bash
 yarn js
@@ -38,13 +38,13 @@ yarn ts
 node src/multiple-signatures.js
 ```
 
-The standalone example signs a branded PDF that already contains a placeholder.
+The standalone example signs a branded PDF that already contains a placeholder. [Source](src/with-placeholder.js)
 
 ```bash
 node src/with-placeholder.js
 ```
 
-The PDFKit example with an invisible signature also saves a copy with the placeholder. To sign that copy, pass its path to the standalone example.
+The PDFKit example with an invisible signature also saves a copy with the placeholder. To sign that copy, pass its path to the standalone example. [Source](src/pdfkit010.js)
 
 ```bash
 node src/pdfkit010.js

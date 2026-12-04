@@ -14,18 +14,18 @@ var pdfLibVersion = require('pdf-lib/package.json').version;
 var pdflibAddPlaceholder = require('@signpdf/placeholder-pdf-lib').pdflibAddPlaceholder;
 var signpdf = require('@signpdf/signpdf').default;
 var P12Signer = require('@signpdf/signer-p12').P12Signer;
-var {
-    logoPath,
-    markPath,
-    colors,
-    margin,
-    hexagonPath,
-    approvalSignature,
-    approvalText,
-    footerText,
-    signatureText,
-    writeExamplePdf,
-} = require('./branding');
+
+var logoPath = path.join(__dirname, '../assets/logo.png');
+var markPath = path.join(__dirname, '../assets/mark.png');
+var margin = 54;
+var signatureBox = {top: 266, width: 216, height: 58};
+var colors = {
+    ink: pdfColor('#173136'),
+    muted: pdfColor('#4F656A'),
+    teal: pdfColor('#008B93'),
+    rule: pdfColor('#ADCACC'),
+    tint: pdfColor('#EFF8F8'),
+};
 
 function pdfColor(hex) {
     return rgb(
@@ -38,45 +38,54 @@ function pdfColor(hex) {
 function drawDocument(page, logo, regular, bold) {
     var {width, height} = page.getSize();
     var logoSize = logo.scale(112 / logo.width);
-    page.drawImage(logo, {x: margin, y: height - 54 - logoSize.height, ...logoSize});
+    page.drawImage(logo, {x: margin, y: height - margin - logoSize.height, ...logoSize});
     page.drawText('Document approval', {
         x: margin,
         y: height - 155,
         size: 30,
         font: bold,
-        color: pdfColor(colors.ink),
+        color: colors.ink,
     });
-    page.drawText(approvalText.join('\n'), {
-        x: margin,
-        y: height - 193,
-        size: 12,
-        lineHeight: 20,
-        font: regular,
-        color: pdfColor(colors.muted),
-    });
+    page.drawText(
+        'This example records approval with a digital signature.\n'
+        + 'Select the signature field to view its details in a compatible PDF reader.',
+        {
+            x: margin,
+            y: height - 193,
+            size: 12,
+            lineHeight: 20,
+            font: regular,
+            color: colors.muted,
+        },
+    );
 
     page.drawLine({
         start: {x: margin + 4.6, y: 62},
         end: {x: width - margin, y: 62},
         thickness: 0.75,
-        color: pdfColor(colors.rule),
+        color: colors.rule,
     });
-    page.drawSvgPath(hexagonPath, {x: margin, y: 66, color: pdfColor(colors.teal)});
-    page.drawText(footerText('pdf-lib', pdfLibVersion), {
+    page.drawSvgPath('M 0 4 L 2.3 0 L 6.9 0 L 9.2 4 L 6.9 8 L 2.3 8 Z', {
+        x: margin,
+        y: 66,
+        color: colors.teal,
+    });
+    page.drawText(`This document was generated with pdf-lib ${pdfLibVersion}. Signed with @signpdf.`, {
         x: margin,
         y: 42,
         size: 8,
         font: regular,
-        color: pdfColor(colors.muted),
+        color: colors.muted,
     });
 }
 
-function setSignatureAppearance(pdfDoc, mark, regular, bold, {signedBy, date}) {
+function setSignatureAppearance(pdfDoc, mark, regular, bold, signerName, signingTime) {
     // The placeholder helper adds a field named Signature1.
     var [widget] = pdfDoc.getForm().getSignature('Signature1').acroField.getWidgets();
-    var {width, height, markX, markWidth, textX, heading, detail} = approvalSignature;
+    var {width, height} = signatureBox;
     var rotation = {rotate: degrees(0), xSkew: degrees(0), ySkew: degrees(0)};
-    var markSize = mark.scale(markWidth / mark.width);
+    var markSize = mark.scale(30 / mark.width);
+    var utcTime = signingTime.toISOString().slice(0, 19).replace('T', ' ');
     var appearance = pdfDoc.context.formXObject([
         ...drawRectangle({
             x: 0.5,
@@ -84,25 +93,25 @@ function setSignatureAppearance(pdfDoc, mark, regular, bold, {signedBy, date}) {
             width: width - 1,
             height: height - 1,
             borderWidth: 1,
-            borderColor: pdfColor(colors.rule),
-            color: pdfColor(colors.tint),
+            borderColor: colors.rule,
+            color: colors.tint,
             ...rotation,
         }),
-        ...drawImage('BrandMark', {x: markX, y: (height - markSize.height) / 2, ...markSize, ...rotation}),
-        ...drawText(bold.encodeText(signedBy), {
-            x: textX,
-            y: heading.y,
-            size: heading.size,
+        ...drawImage('BrandMark', {x: 14, y: (height - markSize.height) / 2, ...markSize, ...rotation}),
+        ...drawText(bold.encodeText(`Digitally signed by ${signerName}`), {
+            x: 56,
+            y: 33,
+            size: 11.5,
             font: 'Bold',
-            color: pdfColor(colors.ink),
+            color: colors.ink,
             ...rotation,
         }),
-        ...drawText(regular.encodeText(date), {
-            x: textX,
-            y: detail.y,
-            size: detail.size,
+        ...drawText(regular.encodeText(`Date: ${utcTime} UTC`), {
+            x: 56,
+            y: 17,
+            size: 10,
             font: 'Regular',
-            color: pdfColor(colors.muted),
+            color: colors.muted,
             ...rotation,
         }),
     ], {
@@ -134,7 +143,7 @@ function work() {
             pdfDoc.embedFont(StandardFonts.HelveticaBold),
         ]).then(function ([logo, mark, regular, bold]) {
             drawDocument(page, logo, regular, bold);
-            var {top, width, height} = approvalSignature;
+            var {top, width, height} = signatureBox;
             var signatureTop = page.getHeight() - top;
             // Match the common name in the sample certificate.
             var signerName = 'signpdf';
@@ -154,7 +163,7 @@ function work() {
                     signatureTop,
                 ],
             });
-            setSignatureAppearance(pdfDoc, mark, regular, bold, signatureText(signerName, signingTime));
+            setSignatureAppearance(pdfDoc, mark, regular, bold, signerName, signingTime);
 
             // Get the modified PDFDocument bytes
             return pdfDoc.save();
@@ -163,7 +172,9 @@ function work() {
         // And finally sign the document.
         return signpdf.sign(pdfWithPlaceholderBytes, signer, signingTime);
     }).then(function (signedPdf) {
-        writeExamplePdf('pdf-lib.pdf', signedPdf);
+        var output = path.join(__dirname, '../output');
+        fs.mkdirSync(output, {recursive: true});
+        fs.writeFileSync(path.join(output, 'pdf-lib.pdf'), signedPdf);
     }).catch(function (error) {
         console.error(error);
         process.exitCode = 1;

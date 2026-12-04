@@ -3,10 +3,8 @@ var path = require('path');
 var plainAddPlaceholder = require('@signpdf/placeholder-plain').plainAddPlaceholder;
 var signpdf = require('@signpdf/signpdf').default;
 var P12Signer = require('@signpdf/signer-p12').P12Signer;
-var writeExamplePdf = require('./branding').writeExamplePdf;
-var pdfkitDocument = require('./pdfkit-document');
 
-function buyerSign(pdfBuffer, filename) {
+function buyerSign(pdfBuffer, targetPath) {
     // Add a placeholder for John Doe - the customer
     var pdfWithPlaceholder = plainAddPlaceholder({
         pdfBuffer: pdfBuffer,
@@ -24,14 +22,14 @@ function buyerSign(pdfBuffer, filename) {
         .sign(pdfWithPlaceholder, signer)
         .then(function (signedPdf) {
             // signedPdf is a Buffer of an electronically signed PDF. Store it.
-            writeExamplePdf(filename, signedPdf);
+            fs.writeFileSync(targetPath, signedPdf);
 
             return signedPdf;
         })
 }
 
-function sellerSign(pdfBuffer, filename) {
-    // Add a placeholder for John Doe - the customer
+function sellerSign(pdfBuffer, targetPath) {
+    // Add a placeholder for the seller.
     var pdfWithPlaceholder = plainAddPlaceholder({
         pdfBuffer: pdfBuffer,
         reason: 'Agrees to sell a truck trailer to John Doe.',
@@ -48,7 +46,7 @@ function sellerSign(pdfBuffer, filename) {
         .sign(pdfWithPlaceholder, signer)
         .then(function (signedPdf) {
             // signedPdf is a Buffer of an electronically signed PDF. Store it.
-            writeExamplePdf(filename, signedPdf);
+            fs.writeFileSync(targetPath, signedPdf);
 
             return signedPdf;
         })
@@ -61,37 +59,34 @@ function sellerSign(pdfBuffer, filename) {
  * The second copy is signed by Thug Dealer and then by John Doe.
  * 4 PDFs are created in the output folder.
  */
-function work(pdfBuffer) {
+function work() {
+    // Load the unsigned agreement and create the output folder.
+    var pdfBuffer = fs.readFileSync(path.join(__dirname, '/../../../resources/purchase-agreement.pdf'));
+    fs.mkdirSync(path.join(__dirname, '/../output'), { recursive: true });
+
     // A copy of the PDF is signed by the buyer and then by the seller.
     buyerSign(
         pdfBuffer,
-        'multiple-signatures-buyer-seller-1.pdf'
-    )
+        path.join(__dirname, '/../output/multiple-signatures-buyer-seller-1.pdf'
+    ))
         .then(function (signedByCustomer) {
             return sellerSign(
                 signedByCustomer,
-                'multiple-signatures-buyer-seller-2.pdf'
+                path.join(__dirname, '/../output/multiple-signatures-buyer-seller-2.pdf')
             );
         });
 
     // A copy of the PDF is signed by the seller and then by the buyer.
     sellerSign(
         pdfBuffer,
-        'multiple-signatures-seller-buyer-1.pdf'
-    )
+        path.join(__dirname, '/../output/multiple-signatures-seller-buyer-1.pdf'
+    ))
         .then(function (signedBySeller) {
             return buyerSign(
                 signedBySeller,
-                'multiple-signatures-seller-buyer-2.pdf'
+                path.join(__dirname, '/../output/multiple-signatures-seller-buyer-2.pdf')
             );
         });
 }
 
-var pdf = pdfkitDocument.createDocument({
-    title: 'Trailer purchase agreement',
-    description: [
-        'John Doe agrees to buy a truck trailer from Thug Dealer.',
-        'Both parties sign a copy of the agreement.',
-    ],
-});
-pdfkitDocument.finishDocument(pdf).then(work);
+work();

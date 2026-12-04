@@ -2,10 +2,9 @@ var fs = require('fs');
 var path = require('path');
 var signpdf = require('@signpdf/signpdf').default;
 var P12Signer = require('@signpdf/signer-p12').P12Signer;
-var writeExamplePdf = require('./branding').writeExamplePdf;
 
 function work() {
-    // The input PDF already contains a signature placeholder.
+    // Load a PDF that already contains a signature placeholder.
     var sourcePath = process.argv[2] || path.join(__dirname, '/../../../resources/with-placeholder.pdf');
     var pdfWithPlaceholder = fs.readFileSync(sourcePath);
 
@@ -18,7 +17,9 @@ function work() {
     signpdf.sign(pdfWithPlaceholder, signer)
         .then(function (signedPdf) {
             // signedPdf is a Buffer of an electronically signed PDF. Store it.
-            writeExamplePdf('with-placeholder.pdf', signedPdf);
+            var targetPath = path.join(__dirname, '/../output/with-placeholder.pdf');
+            fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+            fs.writeFileSync(targetPath, signedPdf);
         });
 
 }
