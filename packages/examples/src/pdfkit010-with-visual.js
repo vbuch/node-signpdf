@@ -3,7 +3,7 @@ const path = require('node:path');
 const {pdfkitAddPlaceholder} = require('@signpdf/placeholder-pdfkit010');
 const {P12Signer} = require('@signpdf/signer-p12');
 const {default: signpdf} = require('@signpdf/signpdf');
-const {approvalSignature, colors, margin, markPath, writeExamplePdf} = require('./branding');
+const {approvalSignature, colors, margin, markPath, signatureText, writeExamplePdf} = require('./branding');
 const {createDocument, finishDocument} = require('./pdfkit-document');
 
 function pdfColor(hex) {
@@ -16,7 +16,7 @@ function appearanceFont(pdf, family) {
     return font;
 }
 
-function addSignatureAppearance(pdf, widget) {
+function addSignatureAppearance(pdf, widget, {signedBy, date}) {
     const {width, height, markX, markWidth, textX, heading, detail} = approvalSignature;
     const mark = pdf.openImage(markPath);
     mark.embed(pdf);
@@ -37,8 +37,8 @@ function addSignatureAppearance(pdf, widget) {
 
     const markHeight = markWidth * mark.height / mark.width;
     const markY = (height - markHeight) / 2;
-    const headingHex = Buffer.from(heading.text, 'latin1').toString('hex');
-    const detailHex = Buffer.from(detail.text, 'latin1').toString('hex');
+    const headingHex = Buffer.from(signedBy, 'latin1').toString('hex');
+    const detailHex = Buffer.from(date, 'latin1').toString('hex');
     appearance.end([
         `${pdfColor(colors.tint)} rg ${pdfColor(colors.rule)} RG`,
         `0.5 0.5 ${width - 1} ${height - 1} re B`,
@@ -74,7 +74,7 @@ async function work() {
         widgetRect,
     });
     // Attach the logo and label to the widget before finalizing its reference.
-    addSignatureAppearance(pdf, widget);
+    addSignatureAppearance(pdf, widget, signatureText(name, signingTime));
     signature.end();
     form.end();
     widget.end();

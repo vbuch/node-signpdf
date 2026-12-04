@@ -23,6 +23,7 @@ const {
     approvalSignature,
     approvalText,
     footerText,
+    signatureText,
     writeExamplePdf,
 } = require('./branding');
 
@@ -70,7 +71,7 @@ function drawDocument(page, logo, regular, bold) {
     });
 }
 
-function setSignatureAppearance(pdfDoc, mark, regular, bold) {
+function setSignatureAppearance(pdfDoc, mark, regular, bold, {signedBy, date}) {
     // The placeholder helper adds a field named Signature1.
     const [widget] = pdfDoc.getForm().getSignature('Signature1').acroField.getWidgets();
     const {width, height, markX, markWidth, textX, heading, detail} = approvalSignature;
@@ -88,7 +89,7 @@ function setSignatureAppearance(pdfDoc, mark, regular, bold) {
             ...rotation,
         }),
         ...drawImage('BrandMark', {x: markX, y: (height - markSize.height) / 2, ...markSize, ...rotation}),
-        ...drawText(bold.encodeText(heading.text), {
+        ...drawText(bold.encodeText(signedBy), {
             x: textX,
             y: heading.y,
             size: heading.size,
@@ -96,7 +97,7 @@ function setSignatureAppearance(pdfDoc, mark, regular, bold) {
             color: pdfColor(colors.ink),
             ...rotation,
         }),
-        ...drawText(regular.encodeText(detail.text), {
+        ...drawText(regular.encodeText(date), {
             x: textX,
             y: detail.y,
             size: detail.size,
@@ -145,7 +146,7 @@ async function work() {
             signatureTop,
         ],
     });
-    setSignatureAppearance(pdfDoc, mark, regular, bold);
+    setSignatureAppearance(pdfDoc, mark, regular, bold, signatureText(signerName, signingTime));
 
     const certificatePath = path.join(__dirname, '../../../resources/certificate.p12');
     const signer = new P12Signer(fs.readFileSync(certificatePath));

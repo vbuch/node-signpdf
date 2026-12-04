@@ -23,9 +23,17 @@ const approvalSignature = {
     markX: 14,
     markWidth: 30,
     textX: 56,
-    heading: {text: 'Approval signature', y: 33, size: 13},
-    detail: {text: 'Demo certificate', y: 17, size: 10},
+    heading: {y: 33, size: 11.5},
+    detail: {y: 17, size: 10},
 };
+
+function signatureText(signerName, signingTime) {
+    const utcTime = signingTime.toISOString().slice(0, 19).replace('T', ' ');
+    return {
+        signedBy: `Digitally signed by ${signerName}`,
+        date: `Date: ${utcTime} UTC`,
+    };
+}
 
 function footerText(generator, version) {
     return `This document was generated with ${generator} ${version}. Signed with @signpdf.`;
@@ -50,5 +58,6 @@ module.exports = {
     logoPath,
     margin,
     markPath,
+    signatureText,
     writeExamplePdf,
 };

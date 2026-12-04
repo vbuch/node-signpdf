@@ -4,7 +4,7 @@
 
 ## Visible signatures
 
-The signature field shows the logo mark, an approval heading, and a demo certificate label. Each example adds this artwork as the signature widget's normal appearance (`/AP /N`) before signing the PDF. Select the field in a PDF reader that supports digital signatures to see the signer name and other signature details.
+The signature field shows the logo mark, the name from the sample certificate, and the signing date and time in UTC. Each example adds this artwork as the signature widget's normal appearance (`/AP /N`) before signing the PDF. Select the field in a PDF reader that supports digital signatures to see the certificate and other signature details.
 
 | Generator | Source | Signed PDF |
 | --- | --- | --- |
