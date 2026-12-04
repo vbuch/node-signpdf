@@ -1,28 +1,50 @@
 # Usage examples
 
-for [![@signpdf](https://raw.githubusercontent.com/vbuch/node-signpdf/master/resources/logo-horizontal.svg?sanitize=true)](https://github.com/vbuch/node-signpdf/)
+[![@signpdf](../../resources/logo-horizontal.svg)](https://github.com/vbuch/node-signpdf/)
 
-## Running
+## Visible signatures
 
-### Install
+The signature field shows the logo mark and the signer name. Each example adds the artwork as the signature widget's normal appearance (`/AP /N`) before signing the PDF. Select the field in a PDF reader that supports digital signatures to see the signature details. The samples use the repository's test certificate.
 
-```bash
-$ git clone git@github.com:vbuch/node-signpdf.git
-$ cd node-signpdf
-$ yarn
-$ cd packages/examples
-```
+| Generator | Source | Signed PDF |
+| --- | --- | --- |
+| pdf-lib | [pdf-lib.js](src/pdf-lib.js) | [Open signed PDF](previews/pdf-lib.pdf) |
+| PDFKit 0.10 | [pdfkit010-with-visual.js](src/pdfkit010-with-visual.js) | [Open signed PDF](previews/pdfkit010-with-visual.pdf) |
 
-### Run
+## Run the examples
 
-#### JS
+Install and build from the repository root with Node.js 22 or later and Yarn Classic. On Windows, run these commands in Git Bash.
 
 ```bash
-$ node src/javascript.js
+git clone git@github.com:vbuch/node-signpdf.git
+cd node-signpdf
+yarn install --frozen-lockfile
+yarn build
+cd packages/examples
 ```
 
-#### TS
+Generate the two PDFs with visible signatures.
 
 ```bash
-$ ./node_modules/.bin/ts-node src/typescript.ts
+node src/pdf-lib.js
+node src/pdfkit010-with-visual.js
 ```
+
+The JavaScript and TypeScript examples add a placeholder to finished PDF bytes. The multiple-signature example signs two copies of an agreement, with the buyer and seller signing in a different order on each copy.
+
+```bash
+yarn js
+yarn ts
+node src/multiple-signatures.js
+```
+
+The PDFKit example with an invisible signature also saves a copy that contains the placeholder. Pass that copy to the standalone signing example.
+
+```bash
+node src/pdfkit010.js
+node src/with-placeholder.js output/pdfkit010-with-placeholder.pdf
+```
+
+The scripts write to `packages/examples/output/`. Generated pages use the project logo and a hexagon footer showing the PDF generator and its installed version.
+
+The PNGs in `assets/` come from the [project logo](../../resources/logo-horizontal.svg). `mark.png` is a crop of the hexagon at the left of the logo.

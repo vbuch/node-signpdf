@@ -1,6 +1,10 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig.json",
   "extends": "ts-node/node12/tsconfig.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "noEmit": true
+  },
   "include": [
     "src/**/*.ts"
   ]

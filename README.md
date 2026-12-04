@@ -114,7 +114,7 @@ Works with PDF-LIB and given a loaded `PDFDocument`, adds an e-signature placeho
 
 ### Generate a PDF or read a ready one
 
-We have examples of PDFKit generation of documents and we also have some where a ready .pdf file is read. Browse through [our examples](/packages/examples).
+Browse [the examples](/packages/examples) to generate and sign a PDF, sign an existing file, or add multiple signatures. The [visible signature examples](/packages/examples#visible-signatures) include signed PDFs with the logo in the signature field.
 
 ### Append a signature placeholder
 
