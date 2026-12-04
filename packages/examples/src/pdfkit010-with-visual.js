@@ -3,7 +3,7 @@ const path = require('node:path');
 const {pdfkitAddPlaceholder} = require('@signpdf/placeholder-pdfkit010');
 const {P12Signer} = require('@signpdf/signer-p12');
 const {default: signpdf} = require('@signpdf/signpdf');
-const {colors, margin, markPath, writeExamplePdf} = require('./branding');
+const {approvalSignature, colors, margin, markPath, writeExamplePdf} = require('./branding');
 const {createDocument, finishDocument} = require('./pdfkit-document');
 
 function pdfColor(hex) {
@@ -16,7 +16,8 @@ function appearanceFont(pdf, family) {
     return font;
 }
 
-function addSignatureAppearance(pdf, widget, {width, height}, name) {
+function addSignatureAppearance(pdf, widget) {
+    const {width, height, markX, markWidth, textX, heading, detail} = approvalSignature;
     const mark = pdf.openImage(markPath);
     mark.embed(pdf);
 
@@ -34,16 +35,16 @@ function addSignatureAppearance(pdf, widget, {width, height}, name) {
         },
     });
 
-    const markWidth = 38;
     const markHeight = markWidth * mark.height / mark.width;
     const markY = (height - markHeight) / 2;
-    const nameHex = Buffer.from(name, 'latin1').toString('hex');
+    const headingHex = Buffer.from(heading.text, 'latin1').toString('hex');
+    const detailHex = Buffer.from(detail.text, 'latin1').toString('hex');
     appearance.end([
         `${pdfColor(colors.tint)} rg ${pdfColor(colors.rule)} RG`,
         `0.5 0.5 ${width - 1} ${height - 1} re B`,
-        `q ${markWidth} 0 0 ${markHeight.toFixed(3)} 14 ${markY.toFixed(3)} cm /Mark Do Q`,
-        `${pdfColor(colors.ink)} rg BT /Bold 13 Tf 66 45 Td (Digitally signed) Tj ET`,
-        `${pdfColor(colors.muted)} rg BT /Regular 11 Tf 66 26 Td <${nameHex}> Tj ET`,
+        `q ${markWidth} 0 0 ${markHeight.toFixed(3)} ${markX} ${markY.toFixed(3)} cm /Mark Do Q`,
+        `${pdfColor(colors.ink)} rg BT /Bold ${heading.size} Tf ${textX} ${heading.y} Td <${headingHex}> Tj ET`,
+        `${pdfColor(colors.muted)} rg BT /Regular ${detail.size} Tf ${textX} ${detail.y} Td <${detailHex}> Tj ET`,
     ].join('\n'));
 
     widget.data.AP = {N: appearance};
@@ -51,13 +52,13 @@ function addSignatureAppearance(pdf, widget, {width, height}, name) {
 
 async function work() {
     const pdf = createDocument();
-    const card = {left: margin, top: 266, width: 264, height: 70};
+    const {top, width, height} = approvalSignature;
     // PDFKit draws from the top left. Widget rectangles are measured from the bottom left.
     const widgetRect = [
-        card.left,
-        pdf.page.height - card.top - card.height,
-        card.left + card.width,
-        pdf.page.height - card.top,
+        margin,
+        pdf.page.height - top - height,
+        margin + width,
+        pdf.page.height - top,
     ];
 
     const name = 'signpdf';
@@ -73,7 +74,7 @@ async function work() {
         widgetRect,
     });
     // Attach the logo and label to the widget before finalizing its reference.
-    addSignatureAppearance(pdf, widget, card, name);
+    addSignatureAppearance(pdf, widget);
     signature.end();
     form.end();
     widget.end();

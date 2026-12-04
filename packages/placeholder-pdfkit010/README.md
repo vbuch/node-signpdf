@@ -8,7 +8,9 @@ Works on top of `PDFKit 0.10.0` and given a PDFDocument that is in the works, ad
 
 ## Usage
 
-You will need `$ npm i -S @signpdf/signpdf @signpdf/placeholder-pdfkit010 node-forge` and a look at the [pdfkit010.js example](/packages/examples/src/pdfkit010.js).
+You will need `$ npm i -S @signpdf/signpdf @signpdf/placeholder-pdfkit010 node-forge`.
+
+See the [basic signing example](https://github.com/vbuch/node-signpdf/blob/develop/packages/examples/src/pdfkit010.js) or the [visible signature example](https://github.com/vbuch/node-signpdf/blob/develop/packages/examples/src/pdfkit010-with-visual.js) and its [signed PDF](https://github.com/vbuch/node-signpdf/blob/develop/packages/examples/previews/pdfkit010-with-visual.pdf).
 
 ## Notes
 

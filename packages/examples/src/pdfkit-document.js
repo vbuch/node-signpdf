@@ -3,8 +3,8 @@ const PDFDocument = require('pdfkit');
 const {version} = require('pdfkit/package.json');
 const {approvalText, colors, footerText, hexagonPath, logoPath, margin} = require('./branding');
 
-/** @param {{title?: string, description?: string[]}} [options] */
-function createDocument({title = 'Document approval', description = approvalText} = {}) {
+/** @param {{title?: string, description?: string[], prepared?: boolean}} [options] */
+function createDocument({title = 'Document approval', description = approvalText, prepared = false} = {}) {
     const pdf = new PDFDocument({
         size: 'A4',
         margin,
@@ -37,9 +37,12 @@ function createDocument({title = 'Document approval', description = approvalText
         .fill(colors.teal)
         .restore();
 
+    const footer = prepared
+        ? `This document was generated with PDFKit ${version}. Prepared for signing with @signpdf.`
+        : footerText('PDFKit', version);
     pdf.fontSize(9)
         .fillColor(colors.muted)
-        .text(footerText('PDFKit', version), margin, height - 48, {lineBreak: false});
+        .text(footer, margin, height - 48, {lineBreak: false});
 
     return pdf;
 }

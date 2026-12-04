@@ -7,9 +7,11 @@ const {approvalText, writeExamplePdf} = require('./branding');
 const {createDocument, finishDocument} = require('./pdfkit-document');
 
 async function work() {
+    const prepareOnly = process.argv.includes('--prepare');
     const pdf = createDocument({
+        prepared: prepareOnly,
         description: [
-            approvalText[0],
+            prepareOnly ? 'This example was prepared for digital signing.' : approvalText[0],
             'Open the signature panel in a compatible PDF reader to view the signature details.',
         ],
     });
@@ -25,6 +27,11 @@ async function work() {
         signingTime,
     });
 
+    if (prepareOnly) {
+        // The CMS signature supplies the signing time when this fixture is used.
+        delete signature.data.M;
+    }
+
     // Finalize the signature references before closing the PDFKit document.
     signature.end();
     form.end();
@@ -33,6 +40,9 @@ async function work() {
 
     // Keep a copy with the placeholder for the separate with-placeholder example.
     writeExamplePdf('pdfkit010-with-placeholder.pdf', pdfWithPlaceholder);
+    if (prepareOnly) {
+        return;
+    }
 
     const certificatePath = path.join(__dirname, '../../../resources/certificate.p12');
     const signer = new P12Signer(fs.readFileSync(certificatePath));

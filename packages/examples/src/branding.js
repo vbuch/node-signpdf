@@ -16,6 +16,16 @@ const approvalText = [
     'This example records approval with a digital signature.',
     'Select the signature field to view its details in a compatible PDF reader.',
 ];
+const approvalSignature = {
+    top: 266,
+    width: 216,
+    height: 58,
+    markX: 14,
+    markWidth: 30,
+    textX: 56,
+    heading: {text: 'Approval signature', y: 33, size: 13},
+    detail: {text: 'Demo certificate', y: 17, size: 10},
+};
 
 function footerText(generator, version) {
     return `This document was generated with ${generator} ${version}. Signed with @signpdf.`;
@@ -32,6 +42,7 @@ function writeExamplePdf(filename, pdf) {
 }
 
 module.exports = {
+    approvalSignature,
     approvalText,
     colors,
     footerText,

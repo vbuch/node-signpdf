@@ -20,6 +20,7 @@ const {
     colors,
     margin,
     hexagonPath,
+    approvalSignature,
     approvalText,
     footerText,
     writeExamplePdf,
@@ -69,11 +70,12 @@ function drawDocument(page, logo, regular, bold) {
     });
 }
 
-function setSignatureAppearance(pdfDoc, {width, height}, mark, regular, bold, signerName) {
+function setSignatureAppearance(pdfDoc, mark, regular, bold) {
     // The placeholder helper adds a field named Signature1.
     const [widget] = pdfDoc.getForm().getSignature('Signature1').acroField.getWidgets();
+    const {width, height, markX, markWidth, textX, heading, detail} = approvalSignature;
     const rotation = {rotate: degrees(0), xSkew: degrees(0), ySkew: degrees(0)};
-    const markSize = mark.scale(38 / mark.width);
+    const markSize = mark.scale(markWidth / mark.width);
     const appearance = pdfDoc.context.formXObject([
         ...drawRectangle({
             x: 0.5,
@@ -85,19 +87,19 @@ function setSignatureAppearance(pdfDoc, {width, height}, mark, regular, bold, si
             color: pdfColor(colors.tint),
             ...rotation,
         }),
-        ...drawImage('BrandMark', {x: 14, y: height - 17 - markSize.height, ...markSize, ...rotation}),
-        ...drawText(bold.encodeText('Digitally signed'), {
-            x: 66,
-            y: height - 26,
-            size: 13,
+        ...drawImage('BrandMark', {x: markX, y: (height - markSize.height) / 2, ...markSize, ...rotation}),
+        ...drawText(bold.encodeText(heading.text), {
+            x: textX,
+            y: heading.y,
+            size: heading.size,
             font: 'Bold',
             color: pdfColor(colors.ink),
             ...rotation,
         }),
-        ...drawText(regular.encodeText(signerName), {
-            x: 66,
-            y: height - 46,
-            size: 11,
+        ...drawText(regular.encodeText(detail.text), {
+            x: textX,
+            y: detail.y,
+            size: detail.size,
             font: 'Regular',
             color: pdfColor(colors.muted),
             ...rotation,
@@ -124,8 +126,8 @@ async function work() {
     const bold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
     drawDocument(page, logo, regular, bold);
 
-    const signatureSize = {width: 264, height: 70};
-    const signatureTop = page.getHeight() - 266;
+    const {top, width, height} = approvalSignature;
+    const signatureTop = page.getHeight() - top;
     const signingTime = new Date();
     // Match the common name in the sample certificate.
     const signerName = 'signpdf';
@@ -138,12 +140,12 @@ async function work() {
         signingTime,
         widgetRect: [
             margin,
-            signatureTop - signatureSize.height,
-            margin + signatureSize.width,
+            signatureTop - height,
+            margin + width,
             signatureTop,
         ],
     });
-    setSignatureAppearance(pdfDoc, signatureSize, mark, regular, bold, signerName);
+    setSignatureAppearance(pdfDoc, mark, regular, bold);
 
     const certificatePath = path.join(__dirname, '../../../resources/certificate.p12');
     const signer = new P12Signer(fs.readFileSync(certificatePath));

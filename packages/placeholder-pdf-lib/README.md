@@ -8,7 +8,9 @@ Works with `PDF-LIB` and given a PDFDocument that is in the works, adds an e-sig
 
 ## Usage
 
-You will need `$ npm i -S @signpdf/placeholder-pdf-lib pdf-lib @signpdf/signpdf node-forge` and a look at the [pdf-lib.js example](/packages/examples/src/pdf-lib.js).
+You will need `$ npm i -S @signpdf/placeholder-pdf-lib pdf-lib @signpdf/signpdf node-forge`.
+
+See the [pdf-lib example with a visible signature](https://github.com/vbuch/node-signpdf/blob/develop/packages/examples/src/pdf-lib.js) and its [signed PDF](https://github.com/vbuch/node-signpdf/blob/develop/packages/examples/previews/pdf-lib.pdf).
 
 ## Notes
 

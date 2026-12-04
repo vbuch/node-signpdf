@@ -4,7 +4,7 @@
 
 ## Visible signatures
 
-The signature field shows the logo mark and the signer name. Each example adds the artwork as the signature widget's normal appearance (`/AP /N`) before signing the PDF. Select the field in a PDF reader that supports digital signatures to see the signature details. The samples use the repository's test certificate.
+The signature field shows the logo mark, an approval heading, and a demo certificate label. Each example adds this artwork as the signature widget's normal appearance (`/AP /N`) before signing the PDF. Select the field in a PDF reader that supports digital signatures to see the signer name and other signature details.
 
 | Generator | Source | Signed PDF |
 | --- | --- | --- |
@@ -38,13 +38,19 @@ yarn ts
 node src/multiple-signatures.js
 ```
 
-The PDFKit example with an invisible signature also saves a copy that contains the placeholder. Pass that copy to the standalone signing example.
+The standalone example signs a branded PDF that already contains a placeholder.
+
+```bash
+node src/with-placeholder.js
+```
+
+The PDFKit example with an invisible signature also saves a copy with the placeholder. To sign that copy, pass its path to the standalone example.
 
 ```bash
 node src/pdfkit010.js
 node src/with-placeholder.js output/pdfkit010-with-placeholder.pdf
 ```
 
-The scripts write to `packages/examples/output/`. Generated pages use the project logo and a hexagon footer showing the PDF generator and its installed version.
+The scripts write to `packages/examples/output/`. The templates use the project logo and a hexagon footer showing the PDF generator and its installed version.
 
 The PNGs in `assets/` come from the [project logo](../../resources/logo-horizontal.svg). `mark.png` is a crop of the hexagon at the left of the logo.

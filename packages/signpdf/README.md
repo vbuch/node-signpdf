@@ -14,6 +14,8 @@ import signpdf from '@signpdf/signpdf';
 const signedPdf = await signpdf.sign(fs.readFileSync(PATH_TO_PDF_FILE), signer);
 ```
 
+See the [runnable signing example](https://github.com/vbuch/node-signpdf/blob/develop/packages/examples/src/with-placeholder.js) and the [signed samples](https://github.com/vbuch/node-signpdf/tree/develop/packages/examples#visible-signatures).
+
 If your PDF does not contain a placeholder, we have helpers:
 
 - [@signpdf/placeholder-pdfkit010](/packages/placeholder-pdfkit010)
