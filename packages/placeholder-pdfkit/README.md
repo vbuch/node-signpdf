@@ -10,7 +10,9 @@ Supported PDFKit versions are `>=0.11.0 <0.16.0`, including `0.15.x`.
 
 ## Usage
 
-You will need `$ npm i -S @signpdf/signpdf @signpdf/placeholder-pdfkit node-forge`. This works in an identical way to the pdfkit010 package and the [pdfkit010.js example](/packages/examples/pdfkit010.js) is still relevant.
+You will need `$ npm i -S @signpdf/signpdf @signpdf/placeholder-pdfkit node-forge`.
+
+The legacy `@signpdf/placeholder-pdfkit010` helper illustrates the signing flow in the [PDFKit 0.10 example](https://github.com/vbuch/node-signpdf/blob/develop/packages/examples/src/pdfkit010-with-visual.js) and its [signed PDF](https://github.com/vbuch/node-signpdf/blob/develop/packages/examples/previews/pdfkit010-with-visual.pdf).
 
 ## Notes
 

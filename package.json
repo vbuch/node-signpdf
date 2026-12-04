@@ -35,6 +35,7 @@
   },
   "dependencies": {},
   "resolutions": {
-    "**/@typescript-eslint/typescript-estree/minimatch": "^11.0.5"
+    "**/@typescript-eslint/typescript-estree/minimatch": "^11.0.5",
+    "**/pdfkit/crypto-js": "4.2.0"
   }
 }
