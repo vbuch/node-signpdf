@@ -8,7 +8,7 @@ function work() {
     // contributing.pdf is the file that is going to be signed
     var sourcePath = path.join(__dirname, '/../../../resources/contributing.pdf');
     var pdfBuffer = fs.readFileSync(sourcePath);
-    
+
     // certificate.p12 is the certificate that is going to be used to sign
     var certificatePath = path.join(__dirname, '/../../../resources/certificate.p12');
     var certificateBuffer = fs.readFileSync(certificatePath);
@@ -17,7 +17,7 @@ function work() {
     // The PDF needs to have a placeholder for a signature to be signed.
     var pdfWithPlaceholder = plainAddPlaceholder({
         pdfBuffer: pdfBuffer,
-        reason: 'The user is decalaring consent through JavaScript.',
+        reason: 'The user is declaring consent through JavaScript.',
         contactInfo: 'signpdf@example.com',
         name: 'John Doe',
         location: 'Free Text Str., Free World',
@@ -29,8 +29,9 @@ function work() {
         .then(function (signedPdf) {
             // signedPdf is a Buffer of an electronically signed PDF. Store it.
             var targetPath = path.join(__dirname, '/../output/javascript.pdf');
+            fs.mkdirSync(path.dirname(targetPath), { recursive: true });
             fs.writeFileSync(targetPath, signedPdf);
-        })
+        });
 }
 
 work();

@@ -26,6 +26,8 @@ The main purpose of this package is **to demonstrate** the way signing can be ac
 
 When this repo was started we really wanted people to understand the signing flow. If that's your case, you should read the [[Signing PDF in simple steps]](#signing-pdf-in-simple-steps) section. If you are here with "Give me the code", you should maybe go to [our packages/examples](/packages/examples).
 
+[![Open the signed PDF example showing the signpdf mark, signer name, and signing date](packages/examples/previews/signature-preview.png)](packages/examples/previews/pdf-lib.pdf)
+
 Depending on your usecase you may need different combinations of packages.
 
 ### I am getting PDFs that already have placeholders
@@ -114,7 +116,7 @@ Works with PDF-LIB and given a loaded `PDFDocument`, adds an e-signature placeho
 
 ### Generate a PDF or read a ready one
 
-We have examples of PDFKit generation of documents and we also have some where a ready .pdf file is read. Browse through [our examples](/packages/examples).
+Browse [the examples](/packages/examples) to generate and sign a PDF, sign an existing file, or add multiple signatures. The [visible signature examples](/packages/examples#visible-signatures) include signed PDFs with the logo in the signature field.
 
 ### Append a signature placeholder
 

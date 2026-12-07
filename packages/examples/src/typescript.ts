@@ -1,4 +1,5 @@
 import fs from 'fs';
+import path from 'path';
 import { plainAddPlaceholder } from '@signpdf/placeholder-plain';
 import { P12Signer } from '@signpdf/signer-p12';
 import signpdf from '@signpdf/signpdf';
@@ -13,7 +14,7 @@ async function work() {
     // The PDF needs to have a placeholder for a signature to be signed.
     const pdfWithPlaceholder = plainAddPlaceholder({
         pdfBuffer,
-        reason: 'The user is decalaring consent.',
+        reason: 'The user is declaring consent.',
         contactInfo: 'signpdf@example.com',
         name: 'John Doe',
         location: 'Free Text Str., Free World',
@@ -24,6 +25,7 @@ async function work() {
 
     // signedPdf is a Buffer of an electronically signed PDF. Store it.
     const targetPath = `${__dirname}/../output/typescript.pdf`;
+    fs.mkdirSync(path.dirname(targetPath), { recursive: true });
     fs.writeFileSync(targetPath, signedPdf);
 }
 
