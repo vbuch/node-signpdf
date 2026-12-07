@@ -5,8 +5,8 @@ var signpdf = require('@signpdf/signpdf').default;
 var P12Signer = require('@signpdf/signer-p12').P12Signer;
 
 function work() {
-    // Load the unsigned purchase agreement.
-    var sourcePath = path.join(__dirname, '/../../../resources/purchase-agreement.pdf');
+    // contributing.pdf is the file that is going to be signed
+    var sourcePath = path.join(__dirname, '/../../../resources/contributing.pdf');
     var pdfBuffer = fs.readFileSync(sourcePath);
 
     // certificate.p12 is the certificate that is going to be used to sign

@@ -14,17 +14,13 @@ Exported/Printed from Chrome viewing an altered version of CONTRIBUTING.md on Gi
 
 w3dummy.pdf signed by tests with plainAddPlaceholder().
 
-## purchase-agreement.pdf
-
-Generated with PDFKit 0.10 as an unsigned A4 purchase agreement with the signpdf logo and footer. The JavaScript, TypeScript, and multiple-signature examples use it as their input.
-
 ## signed.pdf
 
 Generated with PDFKit and signed by tests.
 
 ## social-preview.png
 
-The signpdf wordmark and a crop of the [signed pdf-lib sample](../packages/examples/previews/pdf-lib.pdf).
+The signpdf wordmark and a crop of the [signed pdf-lib sample](../packages/examples/previews/pdf-lib.pdf). The image is ready to upload manually in the GitHub repository settings after merge.
 
 ## w3dummy.pdf
 

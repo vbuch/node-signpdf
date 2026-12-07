@@ -60,8 +60,8 @@ function sellerSign(pdfBuffer, targetPath) {
  * 4 PDFs are created in the output folder.
  */
 function work() {
-    // Load the unsigned agreement and create the output folder.
-    var pdfBuffer = fs.readFileSync(path.join(__dirname, '/../../../resources/purchase-agreement.pdf'));
+    // contributing.pdf is the "contract" they are going to sign.
+    var pdfBuffer = fs.readFileSync(path.join(__dirname, '/../../../resources/contributing.pdf'));
     fs.mkdirSync(path.join(__dirname, '/../output'), { recursive: true });
 
     // A copy of the PDF is signed by the buyer and then by the seller.

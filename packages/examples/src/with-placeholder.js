@@ -5,7 +5,7 @@ var P12Signer = require('@signpdf/signer-p12').P12Signer;
 
 function work() {
     // Load a PDF that already contains a signature placeholder.
-    var sourcePath = process.argv[2] || path.join(__dirname, '/../../../resources/with-placeholder.pdf');
+    var sourcePath = path.join(__dirname, '/../../../resources/with-placeholder.pdf');
     var pdfWithPlaceholder = fs.readFileSync(sourcePath);
 
     // certificate.p12 is the certificate that is going to be used to sign

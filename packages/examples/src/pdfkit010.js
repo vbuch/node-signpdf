@@ -76,15 +76,14 @@ function work() {
         refs[key].end();
     });
 
-    // Keep a copy with the placeholder for the separate with-placeholder example.
     var output = path.join(__dirname, '../output');
     fs.mkdirSync(output, {recursive: true});
-    var pdfReady = streamToBuffer(pdf).then(function (pdfWithPlaceholder) {
-        fs.writeFileSync(path.join(output, 'pdfkit010-with-placeholder.pdf'), pdfWithPlaceholder);
-        return pdfWithPlaceholder;
-    });
+    var pdfReady = streamToBuffer(pdf);
     pdf.end();
     if (prepareOnly) {
+        pdfReady.then(function (pdfWithPlaceholder) {
+            fs.writeFileSync(path.join(output, 'pdfkit010-with-placeholder.pdf'), pdfWithPlaceholder);
+        });
         return;
     }
 

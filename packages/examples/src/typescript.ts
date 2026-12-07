@@ -5,8 +5,8 @@ import { P12Signer } from '@signpdf/signer-p12';
 import signpdf from '@signpdf/signpdf';
 
 async function work() {
-    // Load the unsigned purchase agreement.
-    const pdfBuffer = fs.readFileSync(`${__dirname}/../../../resources/purchase-agreement.pdf`);
+    // contributing.pdf is the file that is going to be signed
+    const pdfBuffer = fs.readFileSync(`${__dirname}/../../../resources/contributing.pdf`);
     // certificate.p12 is the certificate that is going to be used to sign
     const certificateBuffer = fs.readFileSync(`${__dirname}/../../../resources/certificate.p12`);
     const signer = new P12Signer(certificateBuffer);
