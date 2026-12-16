@@ -29,7 +29,7 @@ function buyerSign(pdfBuffer, targetPath) {
 }
 
 function sellerSign(pdfBuffer, targetPath) {
-    // Add a placeholder for John Doe - the customer
+    // Add a placeholder for the seller.
     var pdfWithPlaceholder = plainAddPlaceholder({
         pdfBuffer: pdfBuffer,
         reason: 'Agrees to sell a truck trailer to John Doe.',
@@ -62,6 +62,7 @@ function sellerSign(pdfBuffer, targetPath) {
 function work() {
     // contributing.pdf is the "contract" they are going to sign.
     var pdfBuffer = fs.readFileSync(path.join(__dirname, '/../../../resources/contributing.pdf'));
+    fs.mkdirSync(path.join(__dirname, '/../output'), { recursive: true });
 
     // A copy of the PDF is signed by the buyer and then by the seller.
     buyerSign(

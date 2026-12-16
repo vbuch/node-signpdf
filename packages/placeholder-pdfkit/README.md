@@ -10,7 +10,9 @@ Supported PDFKit versions are `>=0.11.0 <0.16.0`, including `0.15.x`.
 
 ## Usage
 
-You will need `$ npm i -S @signpdf/signpdf @signpdf/placeholder-pdfkit node-forge`. This works in an identical way to the pdfkit010 package and the [pdfkit010.js example](/packages/examples/pdfkit010.js) is still relevant.
+You will need `$ npm i -S @signpdf/signpdf @signpdf/placeholder-pdfkit node-forge`.
+
+Call `pdfkitAddPlaceholder()` while the PDF document is open. The helper finalizes the signature and widget references before returning. Finish the document with `pdf.end()`, then pass the resulting PDF buffer to `@signpdf/signpdf`.
 
 ## Notes
 

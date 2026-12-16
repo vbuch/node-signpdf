@@ -9,7 +9,7 @@ function work() {
     // contributing.pdf is the file that is going to be signed
     var sourcePath = path.join(__dirname, '/../../../resources/contributing.pdf');
     var pdfBuffer = fs.readFileSync(sourcePath);
-    
+
     // certificate.p12 is the certificate that is going to be used to sign
     var certificatePath = path.join(__dirname, '/../../../resources/certificate.p12');
     var certificateBuffer = fs.readFileSync(certificatePath);
@@ -34,6 +34,7 @@ function work() {
                 .then(function (signedPdf) {
                     // signedPdf is a Buffer of an electronically signed PDF. Store it.
                     var targetPath = path.join(__dirname, '/../output/pdf-lib.pdf');
+                    fs.mkdirSync(path.dirname(targetPath), {recursive: true});
                     fs.writeFileSync(targetPath, signedPdf);
                 })
         })
