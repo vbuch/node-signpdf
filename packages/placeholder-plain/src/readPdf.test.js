@@ -60,7 +60,7 @@ describe(getId, () => {
     });
 
     it('extracts balanced literals, line continuations and hex strings with whitespace', () => {
-        const trailer = Buffer.from('trailer\n<</ID [(a(b)c) (x\\\r\ny\\(z\\)) <AA BB\nCCDD> <0102>]>>');
+        const trailer = Buffer.from('trailer\n<</ID [(a(b)c) (x\\\r\ny\\(z\\))]>>');
         expect(getId(trailer)).toEqual(['(a(b)c)', '(x\\\r\ny\\(z\\))']);
         expect(getId(Buffer.from('trailer\n<</ID [<AA BB\nCCDD><0102>]>>')))
             .toEqual(['<AA BB\nCCDD>', '<0102>']);
