@@ -84,4 +84,46 @@ describe(plainAddPlaceholder, () => {
         });
         expect(output.toString('latin1')).toMatch(/\/App\s*<<\s*\/Name \/My#20App#20#28v2#29\s*>>/);
     });
+
+    describe('cross-reference offsets', () => {
+        /**
+         * @param {Buffer} pdf
+         * @param {string} keyword
+         * @returns {number} The number that follows the last occurrence of keyword.
+         */
+        const lastNumberAfter = (pdf, keyword) => {
+            const text = pdf.toString('latin1');
+            const match = /^\s+(\d+)/.exec(text.slice(text.lastIndexOf(keyword) + keyword.length));
+            return parseInt(match[1], 10);
+        };
+        const bytesAt = (pdf, offset) => pdf.subarray(offset, offset + 4).toString('latin1');
+
+        it('points startxref at the xref keyword', () => {
+            const input = readTestResource('w3dummy.pdf');
+            const output = plainAddPlaceholder({
+                pdfBuffer: input,
+                reason: 'Because I can',
+            });
+
+            expect(bytesAt(output, lastNumberAfter(output, 'startxref'))).toBe('xref');
+            expect(lastNumberAfter(output, '/Prev')).toBe(lastNumberAfter(input, 'startxref'));
+        });
+
+        it('points startxref and /Prev at the xref keyword after two incremental updates', () => {
+            const input = readTestResource('w3dummy.pdf');
+            const once = plainAddPlaceholder({
+                pdfBuffer: input,
+                reason: 'Because I can',
+            });
+            const twice = plainAddPlaceholder({
+                pdfBuffer: once,
+                reason: 'Because I can',
+            });
+
+            const prev = lastNumberAfter(twice, '/Prev');
+            expect(prev).toBe(lastNumberAfter(once, 'startxref'));
+            expect(bytesAt(twice, prev)).toBe('xref');
+            expect(bytesAt(twice, lastNumberAfter(twice, 'startxref'))).toBe('xref');
+        });
+    });
 });

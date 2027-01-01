@@ -115,8 +115,9 @@ const plainAddPlaceholder = ({
     pdf = Buffer.concat([pdf, Buffer.from('\n'), (0, _createBufferRootWithAcroform.default)(pdf, info, form)]);
   }
   addedReferences.set(pageIndex, pdf.length + 1);
-  pdf = Buffer.concat([pdf, Buffer.from('\n'), (0, _createBufferPageWithAnnotation.default)(pdf, info, pageRef, widget)]);
-  pdf = Buffer.concat([pdf, Buffer.from('\n'), (0, _createBufferTrailer.default)(pdf, info, addedReferences)]);
+  // End with a new line, so that startxref in the trailer points at the xref keyword.
+  pdf = Buffer.concat([pdf, Buffer.from('\n'), (0, _createBufferPageWithAnnotation.default)(pdf, info, pageRef, widget), Buffer.from('\n')]);
+  pdf = Buffer.concat([pdf, (0, _createBufferTrailer.default)(pdf, info, addedReferences)]);
   return pdf;
 };
 exports.plainAddPlaceholder = plainAddPlaceholder;

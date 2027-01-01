@@ -138,15 +138,16 @@ export const plainAddPlaceholder = ({
         ]);
     }
     addedReferences.set(pageIndex, pdf.length + 1);
+    // End with a new line, so that startxref in the trailer points at the xref keyword.
     pdf = Buffer.concat([
         pdf,
         Buffer.from('\n'),
         createBufferPageWithAnnotation(pdf, info, pageRef, widget),
+        Buffer.from('\n'),
     ]);
 
     pdf = Buffer.concat([
         pdf,
-        Buffer.from('\n'),
         createBufferTrailer(pdf, info, addedReferences),
     ]);
 
