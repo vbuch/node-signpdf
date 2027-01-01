@@ -84,4 +84,36 @@ describe(plainAddPlaceholder, () => {
         });
         expect(output.toString('latin1')).toMatch(/\/App\s*<<\s*\/Name \/My#20App#20#28v2#29\s*>>/);
     });
+
+    it('preserves the permanent trailer /ID and updates the changing /ID', () => {
+        const input = readTestResource('w3dummy.pdf');
+        const output = plainAddPlaceholder({
+            pdfBuffer: input,
+            reason: 'Because I can',
+            location: 'some place',
+            name: 'example name',
+            contactInfo: 'emailfromp1289@gmail.com',
+        });
+
+        const trailer = output.slice(output.lastIndexOf('trailer')).toString('latin1');
+        const match = (/\/ID \[([^\]\s]+)\s+([^\]\s]+)\]/).exec(trailer);
+        expect(match).not.toBeNull();
+        expect(match[1]).toBe('<F7D77B3D22B9F92829D49FF5D78B8F28>');
+        expect(match[2]).toMatch(/^<[0-9A-F]{32}>$/);
+        expect(match[2]).not.toBe('<F7D77B3D22B9F92829D49FF5D78B8F28>');
+    });
+
+    it('generates a trailer /ID when the input PDF trailer has none', () => {
+        const input = readTestResource('signed-once.pdf');
+        const output = plainAddPlaceholder({
+            pdfBuffer: input,
+            reason: 'Because I can',
+        });
+
+        const trailer = output.slice(output.lastIndexOf('trailer')).toString('latin1');
+        const match = (/\/ID \[([^\]\s]+)\s+([^\]\s]+)\]/).exec(trailer);
+        expect(match).not.toBeNull();
+        expect(match[1]).toMatch(/^<[0-9A-F]{32}>$/);
+        expect(match[2]).toBe(match[1]);
+    });
 });

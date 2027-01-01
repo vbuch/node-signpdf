@@ -1,10 +1,12 @@
 export function getValue(trailer: Buffer, key: string): string;
+export function getId(trailer: Buffer): [string, string] | undefined;
 export default readPdf;
 export type ReadPdfReturnType = {
     xref: import("./readRefTable").ReadRefTableReturnType;
     rootRef: string;
     root: Buffer;
     infoRef: string;
+    id?: [string, string];
     trailerStart: number;
     previousXrefs: any[];
     xRefPosition: number;
@@ -15,6 +17,7 @@ export type ReadPdfReturnType = {
  * @prop {string} rootRef
  * @prop {Buffer} root
  * @prop {string} infoRef
+ * @prop {[string, string]} [id]
  * @prop {number} trailerStart
  * @prop {*[]} previousXrefs
  * @prop {number} xRefPosition
