@@ -39,6 +39,8 @@ export const getXref = (pdf, position) => {
         );
     }
     refTable = refTable.slice(0, nextEofPosition);
+    const trailerPosition = refTable.indexOf(Buffer.from('trailer', 'utf8'));
+    const trailer = trailerPosition === -1 ? undefined : refTable.slice(trailerPosition);
     refTable = refTable.slice(realPosition + 4); // move ahead with the "xref"
     refTable = refTable.slice(refTable.indexOf('\n') + 1); // move after the next new line
 
@@ -78,6 +80,7 @@ export const getXref = (pdf, position) => {
         size,
         prev,
         xRefContent,
+        trailer,
     };
 };
 
@@ -90,14 +93,21 @@ export const getXref = (pdf, position) => {
  * @param {number} xRefPosition
  * @returns {FullXrefTable}
  */
-const getFullXref = (pdf, xRefPosition) => {
+const getFullXref = (pdf, xRefPosition, visited = new Set()) => {
+    if (!Number.isInteger(xRefPosition) || xRefPosition < 0 || xRefPosition >= pdf.length || visited.has(xRefPosition)) {
+        throw new SignPdfError(
+            `Invalid or repeated xref position: ${xRefPosition}.`,
+            SignPdfError.TYPE_PARSE,
+        );
+    }
+    visited.add(xRefPosition);
     const lastXrefTable = getXref(pdf, xRefPosition);
 
     if (lastXrefTable.prev === undefined) {
         return lastXrefTable.xRefContent;
     }
 
-    const partOfXrefTable = getFullXref(pdf, lastXrefTable.prev);
+    const partOfXrefTable = getFullXref(pdf, Number(lastXrefTable.prev), visited);
 
     const mergedXrefTable = new Map([
         ...partOfXrefTable,

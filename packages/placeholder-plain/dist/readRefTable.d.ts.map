@@ -1,1 +1,1 @@
-{"version":3,"file":"readRefTable.d.ts","sourceRoot":"","sources":["../src/readRefTable.js"],"names":[],"mappings":"AAGO,yDASN;AAEM;;;;EAmEN;AAgCM,sCAHI,MAAM,iBAMhB;;4BAhCY,IAAI,MAAM,EAAE,MAAM,CAAC;;mBAoCtB,MAAM;cACN,MAAM;;;AAHhB;;;;;GAKG;AAEH;;;GAGG;AACH,yCAFa,sBAAsB,CAYlC"}
+{"version":3,"file":"readRefTable.d.ts","sourceRoot":"","sources":["../src/readRefTable.js"],"names":[],"mappings":"AAGO,yDASN;AAEM;;;;;EAsEN;AAuCM,sCAHI,MAAM,iBAMhB;;4BAvCY,IAAI,MAAM,EAAE,MAAM,CAAC;;mBA2CtB,MAAM;cACN,MAAM;;;AAHhB;;;;;GAKG;AAEH;;;GAGG;AACH,yCAFa,sBAAsB,CAYlC"}

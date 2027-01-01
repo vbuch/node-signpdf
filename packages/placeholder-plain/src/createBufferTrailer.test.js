@@ -75,7 +75,7 @@ describe(createBufferTrailer, () => {
             rootRef: '1 0 R',
             root: '',
             infoRef: undefined,
-            id: ['<>', '<>'],
+            id: undefined,
             trailerStart: 4510,
             previousXrefs: [],
             xRefPosition: 4220,
@@ -86,5 +86,15 @@ describe(createBufferTrailer, () => {
         expect(match).not.toBeNull();
         expect(match[1]).toMatch(/^<[0-9A-F]{32}>$/);
         expect(match[2]).toBe(match[1]);
+    });
+
+    it('writes an existing literal ID with its original latin1 bytes', () => {
+        const info = {
+            xref: {startingIndex: 0, maxIndex: 2, offsets: new Map()},
+            rootRef: '1 0 R', root: '', infoRef: undefined,
+            id: ['(\u00e9)', '(old)'], trailerStart: 0, previousXrefs: [], xRefPosition: 0,
+        };
+        const output = createBufferTrailer(Buffer.from('pdf'), info, new Map());
+        expect(output.includes(Buffer.from('/ID [(\xe9) ', 'latin1'))).toBe(true);
     });
 });

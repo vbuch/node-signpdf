@@ -22,8 +22,7 @@ const createBufferTrailer = (pdf, info, addedReferences) => {
   });
   rows = rows.filter(row => row !== undefined);
   const nextId = `<${_crypto.default.createHash('md5').update(pdf).digest('hex').toUpperCase()}>`;
-  const existingFirstId = info.id && info.id[0];
-  const firstId = existingFirstId && existingFirstId !== '<>' && existingFirstId !== '()' ? existingFirstId : nextId;
-  return Buffer.concat([Buffer.from('xref\n'), Buffer.from(`${info.xref.startingIndex} 1\n`), Buffer.from(rows.join('\n')), Buffer.from('\ntrailer\n'), Buffer.from('<<\n'), Buffer.from(`/Size ${info.xref.maxIndex + 1}\n`), Buffer.from(`/Root ${info.rootRef}\n`), Buffer.from(info.infoRef ? `/Info ${info.infoRef}\n` : ''), Buffer.from(`/Prev ${info.xRefPosition}\n`), Buffer.from(`/ID [${firstId} ${nextId}]\n`), Buffer.from('>>\n'), Buffer.from('startxref\n'), Buffer.from(`${pdf.length}\n`), Buffer.from('%%EOF')]);
+  const firstId = info.id ? info.id[0] : nextId;
+  return Buffer.concat([Buffer.from('xref\n'), Buffer.from(`${info.xref.startingIndex} 1\n`), Buffer.from(rows.join('\n')), Buffer.from('\ntrailer\n'), Buffer.from('<<\n'), Buffer.from(`/Size ${info.xref.maxIndex + 1}\n`), Buffer.from(`/Root ${info.rootRef}\n`), Buffer.from(info.infoRef ? `/Info ${info.infoRef}\n` : ''), Buffer.from(`/Prev ${info.xRefPosition}\n`), Buffer.from(`/ID [${firstId} ${nextId}]\n`, 'latin1'), Buffer.from('>>\n'), Buffer.from('startxref\n'), Buffer.from(`${pdf.length}\n`), Buffer.from('%%EOF')]);
 };
 var _default = exports.default = createBufferTrailer;

@@ -1,4 +1,6 @@
-import {getId, getValue} from './readPdf';
+import readPdf, {getId, getValue} from './readPdf';
+
+import {readTestResource} from '@signpdf/internal-utils';
 
 describe(getValue, () => {
     it('matches snapshots', () => {
@@ -57,9 +59,25 @@ describe(getId, () => {
         expect(getId(trailer)).toEqual(['(abc\\(1\\))', '(def)']);
     });
 
+    it('extracts balanced literals, line continuations and hex strings with whitespace', () => {
+        const trailer = Buffer.from('trailer\n<</ID [(a(b)c) (x\\\r\ny\\(z\\)) <AA BB\nCCDD> <0102>]>>');
+        expect(getId(trailer)).toEqual(['(a(b)c)', '(x\\\r\ny\\(z\\))']);
+        expect(getId(Buffer.from('trailer\n<</ID [<AA BB\nCCDD><0102>]>>')))
+            .toEqual(['<AA BB\nCCDD>', '<0102>']);
+        expect(getId(Buffer.from('trailer\n<</Other [/Name 1 0 R]/ID [<AABB><CCDD>]>>')))
+            .toEqual(['<AABB>', '<CCDD>']);
+    });
+
+    it('reads the permanent ID from an earlier trailer in the /Prev chain', () => {
+        for (const file of ['signed-once.pdf', 'signed-twice.pdf', 'incrementally_signed.pdf']) {
+            expect(readPdf(readTestResource(file)).id?.[0]).toBe('<F7D77B3D22B9F92829D49FF5D78B8F28>');
+        }
+    });
+
     it('returns undefined when /ID is missing or the first ID is empty', () => {
         expect(getId(Buffer.from('trailer\n<</Size 14/Root 2 0 R>>'))).toBeUndefined();
         expect(getId(Buffer.from('trailer\n<</ID [<> <>]>>'))).toBeUndefined();
+        expect(getId(Buffer.from('trailer\n<</ID [< \n > <00>]>>'))).toBeUndefined();
         expect(getId(Buffer.from('trailer\n<</ID [() ()]>>'))).toBeUndefined();
     });
 });

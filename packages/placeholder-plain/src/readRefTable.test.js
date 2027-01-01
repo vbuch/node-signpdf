@@ -66,6 +66,12 @@ describe(getXref, () => {
 });
 
 describe(readRefTable, () => {
+    it('rejects cyclic and out-of-bounds /Prev positions', () => {
+        const trailer = (prev) => Buffer.from(`xref\n0 1\n0000000000 65535 f \ntrailer\n<</Size 1/Prev ${prev}>>\nstartxref\n0\n%%EOF`);
+        expect(() => readRefTable(trailer(0))).toThrow('Invalid or repeated xref position: 0.');
+        expect(() => readRefTable(trailer(999))).toThrow('Invalid or repeated xref position: 999.');
+    });
+
     it('Expects to merge correctly the refTable of resources', () => {
         [
             'signed-once.pdf',

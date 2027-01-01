@@ -1,5 +1,6 @@
 import {readTestResource} from '@signpdf/internal-utils';
 import {plainAddPlaceholder} from './plainAddPlaceholder';
+import readPdf from './readPdf';
 
 describe(plainAddPlaceholder, () => {
     it('adds placeholder to a prepared document', () => {
@@ -85,8 +86,8 @@ describe(plainAddPlaceholder, () => {
         expect(output.toString('latin1')).toMatch(/\/App\s*<<\s*\/Name \/My#20App#20#28v2#29\s*>>/);
     });
 
-    it('preserves the permanent trailer /ID and updates the changing /ID', () => {
-        const input = readTestResource('w3dummy.pdf');
+    it.each(['signed-once.pdf', 'signed-twice.pdf', 'incrementally_signed.pdf'])('preserves the permanent trailer /ID and updates the changing /ID for %s', (file) => {
+        const input = readTestResource(file);
         const output = plainAddPlaceholder({
             pdfBuffer: input,
             reason: 'Because I can',
@@ -104,7 +105,8 @@ describe(plainAddPlaceholder, () => {
     });
 
     it('generates a trailer /ID when the input PDF trailer has none', () => {
-        const input = readTestResource('signed-once.pdf');
+        const input = readTestResource('contributing.pdf');
+        expect(readPdf(input).id).toBeUndefined();
         const output = plainAddPlaceholder({
             pdfBuffer: input,
             reason: 'Because I can',
