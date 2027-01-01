@@ -68,6 +68,23 @@ describe(getId, () => {
             .toEqual(['<AABB>', '<CCDD>']);
     });
 
+    it('skips comments and compound values before the ID entry', () => {
+        expect(getId(Buffer.from('trailer\n<</Other [(text) <AA>] % /ID [] ignored\n/ID [<AABB><CCDD>]>>')))
+            .toEqual(['<AABB>', '<CCDD>']);
+        expect(getId(Buffer.from('trailer\n<</Other << /Nested (text) >> /ID [<AABB><CCDD>]>>')))
+            .toEqual(['<AABB>', '<CCDD>']);
+    });
+
+    it('rejects a missing dictionary and truncated or malformed ID strings', () => {
+        expect(getId(Buffer.from('trailer /ID [<AABB><CCDD>]'))).toBeUndefined();
+        expect(getId(Buffer.from('trailer\n<</ID [<AABB <CCDD>]>>'))).toBeUndefined();
+        expect(getId(Buffer.from('trailer\n<</ID [<AABB'))).toBeUndefined();
+        expect(getId(Buffer.from('trailer\n<</ID [(unfinished\\'))).toBeUndefined();
+        expect(getId(Buffer.from('trailer\n<</ID [/Name <CCDD>]>>'))).toBeUndefined();
+        expect(getId(Buffer.from('trailer\n<</Other [>] /ID [<AABB><CCDD>]>>'))).toBeUndefined();
+        expect(getId(Buffer.from('trailer\n<</Other [<AABB>'))).toBeUndefined();
+    });
+
     it('reads the permanent ID from an earlier trailer in the /Prev chain', () => {
         for (const file of ['signed-once.pdf', 'signed-twice.pdf', 'incrementally_signed.pdf']) {
             expect(readPdf(readTestResource(file)).id?.[0]).toBe('<F7D77B3D22B9F92829D49FF5D78B8F28>');
@@ -79,5 +96,29 @@ describe(getId, () => {
         expect(getId(Buffer.from('trailer\n<</ID [<> <>]>>'))).toBeUndefined();
         expect(getId(Buffer.from('trailer\n<</ID [< \n > <00>]>>'))).toBeUndefined();
         expect(getId(Buffer.from('trailer\n<</ID [() ()]>>'))).toBeUndefined();
+    });
+});
+
+describe('readPdf /Prev boundary handling', () => {
+    it('stops when a /Prev pointer does not point backwards', () => {
+        const prefix = Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n');
+        const rootOffset = Buffer.byteLength('%PDF-1.4\n');
+        const firstXref = Buffer.byteLength(prefix);
+        const currentXref = Buffer.from(
+            `xref\n0 2\n0000000000 65535 f \n${String(rootOffset).padStart(10, '0')} 00000 n \n`
+            + 'trailer\n<</Size 2/Root 1 0 R/Prev 0000000000>>\n',
+        );
+        const futureXref = firstXref + Buffer.byteLength(currentXref);
+        const currentWithPrev = Buffer.from(currentXref.toString().replace('/Prev 0000000000', `/Prev ${String(futureXref).padStart(10, '0')}`));
+        const latestXref = Buffer.from(
+            'xref\n0 2\n0000000000 65535 f \n0000000000 00000 n \n'
+            + 'trailer\n<</Size 2/Root 1 0 R>>\n'
+            + `startxref\n${firstXref}\n%%EOF`,
+        );
+        const pdf = Buffer.concat([prefix, currentWithPrev, latestXref]);
+
+        const read = readPdf(pdf);
+        expect(read.root).toContain('/Type /Catalog');
+        expect(read.id).toBeUndefined();
     });
 });

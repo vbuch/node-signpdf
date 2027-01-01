@@ -186,9 +186,7 @@ const readPdf = (pdfBuffer) => {
     while (!id && Number.isInteger(previousPosition) && previousPosition >= 0 && previousPosition < pdfBuffer.length && !visitedXrefs.has(previousPosition)) {
         visitedXrefs.add(previousPosition);
         const previousXref = getXref(pdfBuffer, previousPosition);
-        if (previousXref.trailer) {
-            id = getId(previousXref.trailer);
-        }
+        id = getId(previousXref.trailer);
         if (id || previousXref.prev === undefined) {
             break;
         }
