@@ -3,6 +3,7 @@ export function getXref(pdf: any, position: any): {
     size: any;
     prev: string;
     xRefContent: Map<number, number>;
+    trailer: any;
 };
 export function getFullXrefTable(pdf: Buffer): FullXrefTable;
 export default readRefTable;

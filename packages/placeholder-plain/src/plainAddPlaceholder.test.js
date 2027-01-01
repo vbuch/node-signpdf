@@ -1,5 +1,6 @@
 import {readTestResource} from '@signpdf/internal-utils';
 import {plainAddPlaceholder} from './plainAddPlaceholder';
+import readPdf from './readPdf';
 
 describe(plainAddPlaceholder, () => {
     it('adds placeholder to a prepared document', () => {
@@ -83,5 +84,50 @@ describe(plainAddPlaceholder, () => {
             appName: 'My App (v2)',
         });
         expect(output.toString('latin1')).toMatch(/\/App\s*<<\s*\/Name \/My#20App#20#28v2#29\s*>>/);
+    });
+
+    it('preserves the permanent trailer /ID from the latest trailer and updates the changing /ID', () => {
+        const input = readTestResource('w3dummy.pdf');
+        expect(readPdf(input).id?.[0]).toBe('<F7D77B3D22B9F92829D49FF5D78B8F28>');
+        const output = plainAddPlaceholder({pdfBuffer: input, reason: 'Because I can'});
+        const trailer = output.slice(output.lastIndexOf('trailer')).toString('latin1');
+        const match = (/\/ID \[([^\]\s]+)\s+([^\]\s]+)\]/).exec(trailer);
+        expect(match).not.toBeNull();
+        expect(match[1]).toBe('<F7D77B3D22B9F92829D49FF5D78B8F28>');
+        expect(match[2]).toMatch(/^<[0-9A-F]{32}>$/);
+        expect(match[2]).not.toBe(match[1]);
+    });
+
+    it.each(['signed-once.pdf', 'signed-twice.pdf', 'incrementally_signed.pdf'])('preserves the permanent ID from an earlier trailer for %s', (file) => {
+        const input = readTestResource(file);
+        const output = plainAddPlaceholder({
+            pdfBuffer: input,
+            reason: 'Because I can',
+            location: 'some place',
+            name: 'example name',
+            contactInfo: 'emailfromp1289@gmail.com',
+        });
+
+        const trailer = output.slice(output.lastIndexOf('trailer')).toString('latin1');
+        const match = (/\/ID \[([^\]\s]+)\s+([^\]\s]+)\]/).exec(trailer);
+        expect(match).not.toBeNull();
+        expect(match[1]).toBe('<F7D77B3D22B9F92829D49FF5D78B8F28>');
+        expect(match[2]).toMatch(/^<[0-9A-F]{32}>$/);
+        expect(match[2]).not.toBe('<F7D77B3D22B9F92829D49FF5D78B8F28>');
+    });
+
+    it('generates a trailer /ID when the input PDF trailer has none', () => {
+        const input = readTestResource('contributing.pdf');
+        expect(readPdf(input).id).toBeUndefined();
+        const output = plainAddPlaceholder({
+            pdfBuffer: input,
+            reason: 'Because I can',
+        });
+
+        const trailer = output.slice(output.lastIndexOf('trailer')).toString('latin1');
+        const match = (/\/ID \[([^\]\s]+)\s+([^\]\s]+)\]/).exec(trailer);
+        expect(match).not.toBeNull();
+        expect(match[1]).toMatch(/^<[0-9A-F]{32}>$/);
+        expect(match[2]).toBe(match[1]);
     });
 });

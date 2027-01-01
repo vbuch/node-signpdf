@@ -1,3 +1,5 @@
+import crypto from 'crypto';
+
 /**
  * @param {Buffer} pdf
  * @param {import("./readPdf").ReadPdfReturnType} info
@@ -14,6 +16,9 @@ const createBufferTrailer = (pdf, info, addedReferences) => {
     });
     rows = rows.filter((row) => row !== undefined);
 
+    const nextId = `<${crypto.createHash('md5').update(pdf).digest('hex').toUpperCase()}>`;
+    const firstId = info.id ? info.id[0] : nextId;
+
     return Buffer.concat([
         Buffer.from('xref\n'),
         Buffer.from(`${info.xref.startingIndex} 1\n`),
@@ -24,6 +29,7 @@ const createBufferTrailer = (pdf, info, addedReferences) => {
         Buffer.from(`/Root ${info.rootRef}\n`),
         Buffer.from(info.infoRef ? `/Info ${info.infoRef}\n` : ''),
         Buffer.from(`/Prev ${info.xRefPosition}\n`),
+        Buffer.from(`/ID [${firstId} ${nextId}]\n`, 'latin1'),
         Buffer.from('>>\n'),
         Buffer.from('startxref\n'),
         Buffer.from(`${pdf.length}\n`),
